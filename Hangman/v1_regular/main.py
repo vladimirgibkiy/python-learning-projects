@@ -1,0 +1,209 @@
+import random
+
+word_list = ["Медведь", "Лиса", "Крот", "Тигр", "Лев", "Барсук"]
+
+
+def get_word():
+    word = random.choice(word_list).upper()
+    return word
+
+
+# функция получения текущего состояния
+def display_hangman(tries):
+    stages = [  # финальное состояние: голова, торс, обе руки, обе ноги
+        """
+                   --------
+                   |      |
+                   |      O
+                   |     \\|/
+                   |      |
+                   |     / \\
+                   -
+                """,
+        # голова, торс, обе руки, одна нога
+        """
+                   --------
+                   |      |
+                   |      O
+                   |     \\|/
+                   |      |
+                   |     / 
+                   -
+                """,
+        # голова, торс, обе руки
+        """
+                   --------
+                   |      |
+                   |      O
+                   |     \\|/
+                   |      |
+                   |      
+                   -
+                """,
+        # голова, торс и одна рука
+        """
+                   --------
+                   |      |
+                   |      O
+                   |     \\|
+                   |      |
+                   |     
+                   -
+                """,
+        # голова и торс
+        """
+                   --------
+                   |      |
+                   |      O
+                   |      |
+                   |      |
+                   |     
+                   -
+                """,
+        # голова
+        """
+                   --------
+                   |      |
+                   |      O
+                   |    
+                   |      
+                   |     
+                   -
+                """,
+        # начальное состояние
+        """
+                   --------
+                   |      |
+                   |      
+                   |    
+                   |      
+                   |     
+                   -
+                """,
+    ]
+    return stages[tries]
+
+
+def play():
+
+    print("Давай играть в угадайку слов!")
+    print(display_hangman(6))
+    word_completion = "_" * len(word)
+    print(word_completion)
+
+    tries = 6
+    hidden_letters = []
+    hidden_words = []
+
+    while True:
+        answer = input("Вы хотите ввести букву или слово? ").lower()
+
+        if answer == "букву":
+
+            while True:
+                letter = input("Введите букву ").upper()
+
+                if letter in hidden_letters:
+                    print("Введите букву, которую не вводили ранее")
+
+                elif (
+                    letter.isalpha()
+                    and len(letter) == 1
+                    and letter not in hidden_letters
+                ):
+                    hidden_letters.append(letter)
+                    break
+                else:
+                    print("Введите одну букву")
+
+            word_completion_clone = ""
+
+            finded = False
+            for i in range(len(word)):
+                finded_in_current_position = False
+
+                for j in range(len(hidden_letters)):
+                    if hidden_letters[j] == word[i]:
+                        finded_in_current_position = True
+                        word_completion_clone += hidden_letters[j]
+
+                    if hidden_letters[-1] == word[i]:
+                        finded = True
+
+                if (
+                    finded_in_current_position == False
+                ):  # если на конкретной позиции в слове нет заданной буквы
+                    word_completion_clone += "_"
+
+            if finded == False:  # если ни на одной позиции в слове нет загаданной буквы
+                tries -= 1
+                print("Неверная буква")
+                print(display_hangman(tries))
+
+            word_completion = word_completion_clone
+            print(word_completion)
+
+            if word_completion == word:
+                print("Поздравляем, вы угадали слово! Вы победили!")
+                break
+            if tries == 0:
+                print("Вы проиграли!")
+                print(f"Загаданное слово {word}")
+                break
+
+        elif answer == "слово":
+
+            while True:
+
+                flag_isalpha = True
+                flag_len = True
+
+                entered_word = input("Введите слово ").upper()
+
+                if entered_word in hidden_words:
+                    print("Введите слово не вводимое ранее")
+
+                else:
+                    for k in range(len(entered_word)):
+                        if entered_word[k].isalpha() == False:
+                            flag_isalpha = False
+
+                    if len(entered_word) != len(word):
+                        flag_len = False
+
+                    if flag_len == True and flag_isalpha == True:
+                        hidden_words.append(entered_word)
+                        break
+                    else:
+                        print("Введите слово верной длины, состоящее только из букв")
+
+            if entered_word == word:
+                print("Поздравляем, вы угадали слово! Вы победили!")
+                break
+            else:
+                tries -= 1
+                print("Неверное слово")
+                print(display_hangman(tries))
+                if tries == 0:
+                    print("Вы проиграли!")
+                    print(f"Загаданное слово {word}")
+                    break
+
+        else:
+            print("Выберите что хотите ввести, букву или слово")
+
+
+word = get_word()
+
+play()
+
+while True:
+    answer = input("Хотите играть сыграть еще раз? ").lower()
+    if answer == "да":
+        word = get_word()
+        play()
+    elif answer == "нет":
+        print("Спасибо за игру. До свидания.")
+        break
+    else:
+        print("Введите ответ да или нет")
